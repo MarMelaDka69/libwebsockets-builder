@@ -34,7 +34,6 @@ cmake -S . -B build \
     -DCMAKE_C_STANDARD_REQUIRED=ON \
     -DDISABLE_WERROR=ON \
     -DOPENSSL_ROOT_DIR=${prefix} \
-    -DGENCERTS=OFF \
     -DLWS_WITH_SHARED=ON \
     -DLWS_WITH_STATIC=OFF \
     -DLWS_WITHOUT_TESTAPPS=ON \
@@ -44,7 +43,6 @@ cmake -S . -B build \
     -DLWS_WITH_HTTP2=ON \
     -DLWS_WITH_HTTP3=OFF \
     -DLWS_WITH_LIBUV=ON \
-    -DLWS_WITH_EVENT_LIBS=ON \
     -DLWS_WITH_EVLIB_PLUGINS=OFF \
     -DLWS_WITH_ZLIB=ON \
     -DLWS_WITH_ACCESS_LOG=ON \
@@ -54,6 +52,10 @@ cmake -S . -B build \
 
 cmake --build build --parallel ${nproc}
 cmake --install build
+
+mkdir -p ${prefix}/share/libwebsockets-build-info
+cp build/CMakeCache.txt \
+   ${prefix}/share/libwebsockets-build-info/CMakeCache.txt
 
 echo "=== Built libwebsockets files ==="
 find ${prefix}/lib -name '*websockets*' -print
