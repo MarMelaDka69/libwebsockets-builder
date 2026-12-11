@@ -1,0 +1,57 @@
+
+name: Build libwebsockets 5.1
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    name: Linux x86_64
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      BINARYBUILDER_RUNNER: docker
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Julia
+        uses: julia-actions/setup-julia@v3
+        with:
+          version: "1.10"
+
+      - name: Cache Julia packages
+        uses: julia-actions/cache@v2
+
+      - name: Check Docker
+        run: docker info
+
+      - name: Install dependencies
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate()'
+
+      - name: Build native library
+        run: |
+          julia --project=. build_tarballs.jl --verbose
+
+      - name: Verify binary archive
+        run: |
+          test -f products/libwebsockets.v5.1.0.x86_64-linux-gnu.tar.gz
+          tar -tzf products/libwebsockets.v5.1.0.x86_64-linux-gnu.tar.gz | grep 'libwebsockets.so'
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: libwebsockets-linux-x64
+          path: products/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
